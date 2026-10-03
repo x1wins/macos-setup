@@ -3,15 +3,32 @@
 # install.sh — set up a new Mac to match the source machine.
 # Idempotent: safe to re-run. Backs up any existing dotfiles before linking.
 #
-# Usage:
-#   chmod +x install.sh
-#   ./install.sh
+# Two tracks:
+#   ./install.sh            # BASE setup, no AI tools (default)
+#   ./install.sh --with-ai  # BASE + AI tools (Kiro CLI, Ollama, aider)
+#   ./install.sh --no-ai    # explicit base-only (same as default)
 #
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CONFIG_DIR="$REPO_DIR/config"
 BACKUP_DIR="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
+
+# ── Parse args: default is base-only (no AI) ─────────────────────────
+WITH_AI=0
+for arg in "$@"; do
+  case "$arg" in
+    --with-ai) WITH_AI=1 ;;
+    --no-ai)   WITH_AI=0 ;;
+    -h|--help)
+      sed -n '2,10p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+      exit 0 ;;
+    *)
+      echo "Unknown option: $arg" >&2
+      echo "Use --with-ai, --no-ai, or --help." >&2
+      exit 1 ;;
+  esac
+done
 
 info()  { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 warn()  { printf '\033[1;33m[!]\033[0m %s\n' "$*"; }
@@ -48,8 +65,24 @@ else
 fi
 
 # ── 3. Brew packages ─────────────────────────────────────────────────
-info "Installing packages from Brewfile (this can take a while)..."
+if [ "$WITH_AI" -eq 1 ]; then
+  info "Track: WITH AI (base + AI tools)"
+else
+  info "Track: BASE only (no AI tools). Re-run with --with-ai to add them."
+fi
+
+info "Installing base packages from Brewfile (this can take a while)..."
 brew bundle --file="$REPO_DIR/Brewfile"
+
+if [ "$WITH_AI" -eq 1 ]; then
+  info "Installing AI tools from Brewfile.ai..."
+  brew bundle --file="$REPO_DIR/Brewfile.ai"
+  # aider (AI pair-programming CLI) — Python package, not a cask
+  if command -v pip3 >/dev/null 2>&1; then
+    info "Installing aider-chat via pip3..."
+    pip3 install --user aider-chat || warn "aider-chat install failed; install manually later."
+  fi
+fi
 
 # ── 4. Symlink dotfiles ──────────────────────────────────────────────
 info "Linking dotfiles..."
@@ -95,8 +128,18 @@ Setup complete. Remaining manual steps:
   1. Open a NEW terminal (or: exec zsh) to load the new shell.
   2. In Vim run  :PlugInstall
   3. In tmux press  prefix + I  to install plugins (TPM).
-  4. Pull Ollama models you want, e.g.:  ollama pull qwen3:32b
-  5. Install Xcode from the App Store if you need iOS dev.
-  6. Authenticate tools as needed:  gh auth login
-────────────────────────────────────────────────────────────
+  4. Install Xcode from the App Store if you need iOS dev.
+  5. Authenticate tools as needed:  gh auth login
 EOF
+
+if [ "$WITH_AI" -eq 1 ]; then
+cat <<'EOF'
+
+  AI track extras:
+  6. Pull Ollama models you want, e.g.:  ollama pull qwen3:32b
+  7. Sign in to Kiro CLI (open the app or run its login flow).
+  8. Use aider with a local model:  aider --model ollama/qwen3:32b
+EOF
+fi
+
+echo "────────────────────────────────────────────────────────────"

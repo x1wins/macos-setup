@@ -1,5 +1,6 @@
-# Brewfile — reproduce this Mac's toolchain on a new machine.
+# Brewfile — BASE toolchain (no AI tools).
 # Usage:  brew bundle --file=Brewfile
+# For AI tools (Kiro CLI, Ollama, aider) also run:  brew bundle --file=Brewfile.ai
 # Generated from the source machine's `brew leaves` and `brew list --cask`.
 
 # ── CLI tools (formulae) ─────────────────────────────────────────────
@@ -48,7 +49,6 @@ cask "ghostty"
 cask "google-chrome"
 cask "intellij-idea"
 cask "keepingyouawake"
-cask "ollama-app"
 cask "postman"
 cask "rubymine"
 cask "slack"
@@ -59,7 +59,6 @@ cask "vlc"
 
 # ── Personal / optional (uncomment if wanted) ────────────────────────
 # cask "google-drive"      # personal cloud storage
-# cask "kiro-cli"          # Kiro CLI
 # cask "zulu@8"            # alternative Java 8 distribution
 
 # ── Mac App Store apps (requires `mas`; sign in to App Store first) ───

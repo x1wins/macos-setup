@@ -6,15 +6,37 @@ shell / editor / terminal configuration.
 
 ## Quick Start
 
+Two tracks — pick one:
+
 ```bash
 git clone <this-repo-url> ~/macos-setup
 cd ~/macos-setup
 chmod +x install.sh
-./install.sh
+
+./install.sh            # BASE: dev toolchain, NO AI tools (default)
+# or
+./install.sh --with-ai  # BASE + AI tools (Kiro CLI, Ollama, aider)
 ```
 
+Both tracks install the same base toolchain and dotfiles. The `--with-ai` track
+additionally installs the AI tooling layer (`Brewfile.ai`). Run `./install.sh --help`
+for usage.
+
 Then open a new terminal and finish the manual steps the script prints at the end
-(`:PlugInstall` in Vim, `prefix + I` in tmux, pull Ollama models, etc.).
+(`:PlugInstall` in Vim, `prefix + I` in tmux, and — on the AI track — pull Ollama
+models and sign in to Kiro CLI).
+
+### Letting an AI agent do the whole install
+
+If you'd rather have an AI agent (Kiro CLI or any terminal agent) run the setup for
+you on the new Mac, point it at **[AGENT.md](AGENT.md)** — a guide written for the
+agent. Clone the repo, then tell the agent something like:
+
+> Read AGENT.md and perform the setup with the AI track (`--with-ai`).
+
+The agent will check preconditions, run `install.sh`, verify each step, and report
+the interactive/auth steps it can't do for you (Vim `:PlugInstall`, tmux `prefix+I`,
+Xcode, `gh auth login`, Ollama pulls, Kiro sign-in).
 
 ## What the installer does
 
@@ -32,8 +54,9 @@ Then open a new terminal and finish the manual steps the script prints at the en
 ```
 macos-setup/
 ├── README.md            # this file
-├── Brewfile             # all brew formulae + casks (brew bundle)
-├── install.sh           # one-shot setup script (idempotent)
+├── Brewfile             # BASE formulae + casks (no AI) — brew bundle
+├── Brewfile.ai          # AI tools layer (Kiro CLI, Ollama) — --with-ai only
+├── install.sh           # one-shot setup script (--with-ai / --no-ai), idempotent
 ├── docs/
 │   └── macbook-setup.md # detailed step-by-step guide & troubleshooting
 └── config/              # dotfiles (symlinked into $HOME by install.sh)
@@ -71,9 +94,10 @@ macos-setup/
 ## Manual steps not scripted
 
 - **Xcode**: install from the App Store (`mas install 497799835`) for iOS dev.
-- **Ollama models**: `ollama pull qwen3:32b` (and others — see docs).
 - **uBlock Origin** in Firefox (manual add-on install).
 - Tool auth: `gh auth login`, cloud profiles, etc.
+- **AI track only** (`--with-ai`): pull Ollama models (`ollama pull qwen3:32b`),
+  sign in to Kiro CLI.
 
 See **[docs/macbook-setup.md](docs/macbook-setup.md)** for the full guide,
 including troubleshooting (Vim clipboard, Ghostty + tmux pane resize, aider patch,
