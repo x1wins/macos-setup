@@ -1,0 +1,16 @@
+# macOS
+.DS_Store
+
+# Backups created by install.sh
+.dotfiles-backup/
+
+# Local/secret files — never commit these
+*.local
+.env
+.env.*
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+.ssh/
+.aws/

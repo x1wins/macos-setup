@@ -1,0 +1,89 @@
+# macOS Fullstack Dev Setup
+
+Reproducible setup for a fullstack developer MacBook (Apple Silicon). Clone this
+repo on a new Mac and run one script to install the same tools and apply the same
+shell / editor / terminal configuration.
+
+## Quick Start
+
+```bash
+git clone <this-repo-url> ~/macos-setup
+cd ~/macos-setup
+chmod +x install.sh
+./install.sh
+```
+
+Then open a new terminal and finish the manual steps the script prints at the end
+(`:PlugInstall` in Vim, `prefix + I` in tmux, pull Ollama models, etc.).
+
+## What the installer does
+
+1. Installs **Homebrew** (if missing)
+2. Installs **Oh My Zsh** (if missing)
+3. Installs all CLI tools and apps from the **[Brewfile](Brewfile)** (`brew bundle`)
+4. Symlinks the dotfiles from `config/` into your home directory
+   (existing files are backed up to `~/.dotfiles-backup/<timestamp>/`)
+5. Installs **vim-plug** and **tmux TPM** plugin managers
+6. Installs **Ruby 3.3.11** via rbenv and sets it global
+7. Sets up **fzf** key bindings
+
+## Repo layout
+
+```
+macos-setup/
+├── README.md            # this file
+├── Brewfile             # all brew formulae + casks (brew bundle)
+├── install.sh           # one-shot setup script (idempotent)
+├── docs/
+│   └── macbook-setup.md # detailed step-by-step guide & troubleshooting
+└── config/              # dotfiles (symlinked into $HOME by install.sh)
+    ├── .zshrc
+    ├── .vimrc
+    ├── .tmux.conf
+    └── ghostty/config
+```
+
+## Config files
+
+| File | Linked to | Purpose |
+|------|-----------|---------|
+| `config/.zshrc` | `~/.zshrc` | Shell: Oh My Zsh, Starship prompt, aliases, PATHs (rbenv, Java 8, Android SDK, Go, Python 3.12) |
+| `config/.vimrc` | `~/.vimrc` | Vim: line numbers, system clipboard, vim-plug + NERDTree/fzf |
+| `config/.tmux.conf` | `~/.tmux.conf` | tmux: vi copy mode, macOS clipboard, pane resize, colored status bar, TPM plugins |
+| `config/ghostty/config` | `~/.config/ghostty/config` | Ghostty terminal: Nerd Font, Catppuccin Mocha theme, padding/opacity |
+
+## Prompt & shell
+
+- **zsh** is the shell, managed by **Oh My Zsh** (git plugin).
+- **Starship** renders the prompt (overrides the Oh My Zsh theme). Runs with the
+  default config — no `starship.toml` needed.
+- **zsh-autosuggestions** + **zsh-syntax-highlighting** for interactive help.
+- **eza** aliases replace `ls`; **zoxide** powers smart `cd` and tmux-sessionx.
+
+## Languages / runtimes
+
+- **Ruby** 3.3.11 via rbenv (also 3.0.4 available if you add it)
+- **Java 8** (Temurin) with `JAVA_HOME` set; see docs for managing multiple JDKs
+- **Go** (latest Homebrew), with `$(go env GOPATH)/bin` on PATH
+- **Python** 3.12 (Homebrew), `py` alias
+- **Node/Android/iOS** tooling via Android Studio, Xcode (manual), platform-tools
+
+## Manual steps not scripted
+
+- **Xcode**: install from the App Store (`mas install 497799835`) for iOS dev.
+- **Ollama models**: `ollama pull qwen3:32b` (and others — see docs).
+- **uBlock Origin** in Firefox (manual add-on install).
+- Tool auth: `gh auth login`, cloud profiles, etc.
+
+See **[docs/macbook-setup.md](docs/macbook-setup.md)** for the full guide,
+including troubleshooting (Vim clipboard, Ghostty + tmux pane resize, aider patch,
+Android emulator, and more).
+
+## Notes
+
+- Targets **Apple Silicon** (Homebrew prefix `/opt/homebrew`). On Intel Macs the
+  prefix is `/usr/local` — adjust paths accordingly.
+- The installer backs up any existing dotfiles before symlinking, so it's safe
+  to run on a machine that already has configs.
+- No secrets are stored in this repo. Keep SSH keys, `.env`, and cloud
+  credentials out of version control (see `.gitignore`).

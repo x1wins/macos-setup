@@ -1,0 +1,16 @@
+# Ghostty configuration
+# Reload in-app with Cmd+Shift+, ; list themes with: ghostty +list-themes
+
+# Font — Nerd Font so Starship/eza icons render
+font-family = "MesloLGS Nerd Font"
+font-size = 14
+
+# Appearance
+theme = "catppuccin-mocha"
+background-opacity = 0.95
+background-blur-radius = 20
+cursor-style = block
+
+# Padding
+window-padding-x = 8
+window-padding-y = 8

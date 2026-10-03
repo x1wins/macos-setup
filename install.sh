@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+#
+# install.sh — set up a new Mac to match the source machine.
+# Idempotent: safe to re-run. Backs up any existing dotfiles before linking.
+#
+# Usage:
+#   chmod +x install.sh
+#   ./install.sh
+#
+set -euo pipefail
+
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CONFIG_DIR="$REPO_DIR/config"
+BACKUP_DIR="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
+
+info()  { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
+warn()  { printf '\033[1;33m[!]\033[0m %s\n' "$*"; }
+
+# link_file <source> <dest>
+link_file() {
+  local src="$1" dest="$2"
+  mkdir -p "$(dirname "$dest")"
+  if [ -e "$dest" ] || [ -L "$dest" ]; then
+    mkdir -p "$BACKUP_DIR"
+    warn "Backing up existing $dest -> $BACKUP_DIR"
+    mv "$dest" "$BACKUP_DIR/"
+  fi
+  ln -s "$src" "$dest"
+  info "Linked $dest -> $src"
+}
+
+# ── 1. Homebrew ──────────────────────────────────────────────────────
+if ! command -v brew >/dev/null 2>&1; then
+  info "Installing Homebrew..."
+  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+  # Load brew into this shell (Apple Silicon default prefix)
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+else
+  info "Homebrew already installed."
+fi
+
+# ── 2. Oh My Zsh ─────────────────────────────────────────────────────
+if [ ! -d "$HOME/.oh-my-zsh" ]; then
+  info "Installing Oh My Zsh..."
+  RUNZSH=no CHSH=no sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+else
+  info "Oh My Zsh already installed."
+fi
+
+# ── 3. Brew packages ─────────────────────────────────────────────────
+info "Installing packages from Brewfile (this can take a while)..."
+brew bundle --file="$REPO_DIR/Brewfile"
+
+# ── 4. Symlink dotfiles ──────────────────────────────────────────────
+info "Linking dotfiles..."
+link_file "$CONFIG_DIR/.zshrc"    "$HOME/.zshrc"
+link_file "$CONFIG_DIR/.vimrc"    "$HOME/.vimrc"
+link_file "$CONFIG_DIR/.tmux.conf" "$HOME/.tmux.conf"
+link_file "$CONFIG_DIR/ghostty/config" "$HOME/.config/ghostty/config"
+
+# ── 5. Plugin managers ───────────────────────────────────────────────
+# vim-plug
+if [ ! -f "$HOME/.vim/autoload/plug.vim" ]; then
+  info "Installing vim-plug..."
+  curl -fLo "$HOME/.vim/autoload/plug.vim" --create-dirs \
+    https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
+fi
+
+# tmux TPM
+if [ ! -d "$HOME/.tmux/plugins/tpm" ]; then
+  info "Installing tmux TPM..."
+  git clone https://github.com/tmux-plugins/tpm "$HOME/.tmux/plugins/tpm"
+fi
+
+# ── 6. Ruby via rbenv ────────────────────────────────────────────────
+if command -v rbenv >/dev/null 2>&1; then
+  eval "$(rbenv init - zsh)" || true
+  if ! rbenv versions --bare | grep -qx "3.3.11"; then
+    info "Installing Ruby 3.3.11 (rbenv)..."
+    rbenv install 3.3.11
+  fi
+  rbenv global 3.3.11
+fi
+
+# ── 7. fzf key bindings ──────────────────────────────────────────────
+if [ -x "$(brew --prefix)/opt/fzf/install" ]; then
+  info "Setting up fzf key bindings..."
+  "$(brew --prefix)/opt/fzf/install" --all --no-bash --no-fish
+fi
+
+cat <<'EOF'
+
+────────────────────────────────────────────────────────────
+Setup complete. Remaining manual steps:
+  1. Open a NEW terminal (or: exec zsh) to load the new shell.
+  2. In Vim run  :PlugInstall
+  3. In tmux press  prefix + I  to install plugins (TPM).
+  4. Pull Ollama models you want, e.g.:  ollama pull qwen3:32b
+  5. Install Xcode from the App Store if you need iOS dev.
+  6. Authenticate tools as needed:  gh auth login
+────────────────────────────────────────────────────────────
+EOF
