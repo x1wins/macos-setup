@@ -105,6 +105,12 @@ if [ ! -d "$HOME/.tmux/plugins/tpm" ]; then
   git clone https://github.com/tmux-plugins/tpm "$HOME/.tmux/plugins/tpm"
 fi
 
+# Install the plugins declared in .tmux.conf (no manual `prefix + I` needed).
+if [ -x "$HOME/.tmux/plugins/tpm/bin/install_plugins" ]; then
+  info "Installing tmux plugins (TPM)..."
+  "$HOME/.tmux/plugins/tpm/bin/install_plugins" || warn "TPM plugin install failed; run 'prefix + I' in tmux later."
+fi
+
 # ── 6. Ruby via rbenv ────────────────────────────────────────────────
 if command -v rbenv >/dev/null 2>&1; then
   eval "$(rbenv init - zsh)" || true
@@ -127,7 +133,8 @@ cat <<'EOF'
 Setup complete. Remaining manual steps:
   1. Open a NEW terminal (or: exec zsh) to load the new shell.
   2. In Vim run  :PlugInstall
-  3. In tmux press  prefix + I  to install plugins (TPM).
+  3. tmux plugins were installed automatically. If any are missing,
+     press  prefix + I  in tmux to install them.
   4. Install Xcode from the App Store if you need iOS dev.
   5. Authenticate tools as needed:  gh auth login
 EOF
