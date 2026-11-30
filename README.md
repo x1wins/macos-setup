@@ -75,6 +75,31 @@ macos-setup/
 | `config/.tmux.conf` | `~/.tmux.conf` | tmux: vi copy mode, macOS clipboard, pane resize, colored status bar, TPM plugins |
 | `config/ghostty/config` | `~/.config/ghostty/config` | Ghostty terminal: Nerd Font, Catppuccin Mocha theme, padding/opacity |
 
+## tmux job indicators
+
+On tmux 3.8, each pane border shows `●` while a foreground command runs,
+`✓` after it succeeds, or `✗` after it fails. A window tab shows `●`
+while any pane in that window is busy, then shows the most recent shell
+command result. Start new Zsh panes after installing the dotfiles to load the
+shell hooks. Try `sleep 5` and `false` to see the indicators.
+
+For Codex CLI, add the handlers from
+[`config/codex/tmux-hooks.json`](config/codex/tmux-hooks.json) to the matching
+event arrays in `~/.codex/hooks.json`, keeping any existing handlers. If you
+have no hooks file, copy the fragment there as `hooks.json`. Relaunch Codex
+inside tmux and review the new handlers in `/hooks` if prompted.
+
+If the hooks cannot reach the tmux server, enable title-spinner tracking in
+the pane where you'll run Codex:
+
+```sh
+tmux set-option -p -t "$TMUX_PANE" @codex-title-tracking 1
+codex
+```
+
+This fallback follows the spinner in Codex's terminal title. Both methods
+show turn activity, while `✓` and `✗` report shell command exit status.
+
 ## Prompt & shell
 
 - **zsh** is the shell, managed by **Oh My Zsh** (git plugin).

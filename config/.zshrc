@@ -4,6 +4,28 @@ export PATH="$HOME/bin:$HOME/.local/bin:/usr/local/bin:/opt/homebrew/bin:/opt/ho
 # Path to your Oh My Zsh installation.
 export ZSH="$HOME/.oh-my-zsh"
 
+# Report foreground command boundaries to tmux using OSC 133.
+if [[ -n $TMUX_PANE ]]; then
+  autoload -Uz add-zsh-hook
+
+  _tmux_job_start() {
+    typeset -g _tmux_job_started=1
+    printf '\e]133;C\a'
+  }
+
+  _tmux_job_prompt() {
+    local exit_status=$?
+    if [[ -n ${_tmux_job_started-} ]]; then
+      printf '\e]133;D;%s\a' "$exit_status"
+      unset _tmux_job_started
+    fi
+    printf '\e]133;A\a'
+  }
+
+  add-zsh-hook preexec _tmux_job_start
+  add-zsh-hook precmd _tmux_job_prompt
+fi
+
 # Oh My Zsh theme (overridden by Starship below — kept for fallback).
 ZSH_THEME="robbyrussell"
 

@@ -1,0 +1,54 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -n \"$TMUX\" ] && [ -n \"$TMUX_PANE\" ]; then tmux -S \"${TMUX%%,*}\" set-option -p -t \"$TMUX_PANE\" @codex-turn-running 0 >/dev/null 2>&1 || :; fi"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -n \"$TMUX\" ] && [ -n \"$TMUX_PANE\" ]; then tmux -S \"${TMUX%%,*}\" set-option -p -t \"$TMUX_PANE\" @codex-turn-running 1 >/dev/null 2>&1 || :; fi"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -n \"$TMUX\" ] && [ -n \"$TMUX_PANE\" ]; then tmux -S \"${TMUX%%,*}\" set-option -p -t \"$TMUX_PANE\" @codex-turn-running 0 >/dev/null 2>&1 || :; fi"
+          }
+        ]
+      }
+    ],
+    "Interrupt": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -n \"$TMUX\" ] && [ -n \"$TMUX_PANE\" ]; then tmux -S \"${TMUX%%,*}\" set-option -p -t \"$TMUX_PANE\" @codex-turn-running 0 >/dev/null 2>&1 || :; fi"
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -n \"$TMUX\" ] && [ -n \"$TMUX_PANE\" ]; then tmux -S \"${TMUX%%,*}\" set-option -p -u -t \"$TMUX_PANE\" @codex-turn-running >/dev/null 2>&1 || :; fi"
+          }
+        ]
+      }
+    ]
+  }
+}
