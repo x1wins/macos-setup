@@ -6,7 +6,7 @@ font-family = "MesloLGS Nerd Font"
 font-size = 14
 
 # Appearance
-theme = "catppuccin-mocha"
+theme = "Catppuccin Mocha"
 background-opacity = 0.95
 background-blur-radius = 20
 cursor-style = block
@@ -14,3 +14,7 @@ cursor-style = block
 # Padding
 window-padding-x = 8
 window-padding-y = 8
+
+# Switch tmux windows using the default Ctrl+B prefix.
+keybind = super+shift+[=text:\x02p
+keybind = super+shift+]=text:\x02n

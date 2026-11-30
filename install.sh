@@ -37,6 +37,9 @@ warn()  { printf '\033[1;33m[!]\033[0m %s\n' "$*"; }
 link_file() {
   local src="$1" dest="$2"
   mkdir -p "$(dirname "$dest")"
+  if [ -L "$dest" ] && [ "$(readlink "$dest")" = "$src" ]; then
+    return
+  fi
   if [ -e "$dest" ] || [ -L "$dest" ]; then
     mkdir -p "$BACKUP_DIR"
     warn "Backing up existing $dest -> $BACKUP_DIR"
@@ -125,6 +128,9 @@ if [ ! -f "$HOME/.vim/autoload/plug.vim" ]; then
   curl -fLo "$HOME/.vim/autoload/plug.vim" --create-dirs \
     https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
 fi
+info "Installing Vim plugins..."
+vim -Nu "$CONFIG_DIR/.vimrc" -n -es -c 'PlugInstall --sync' -c 'qa' ||
+  warn "Vim plugin install failed. Open Vim and run :PlugInstall."
 
 # tmux TPM
 if [ ! -d "$HOME/.tmux/plugins/tpm" ]; then
@@ -148,18 +154,13 @@ if command -v rbenv >/dev/null 2>&1; then
   rbenv global 3.3.11
 fi
 
-# ── 7. fzf key bindings ──────────────────────────────────────────────
-if [ -x "$(brew --prefix)/opt/fzf/install" ]; then
-  info "Setting up fzf key bindings..."
-  "$(brew --prefix)/opt/fzf/install" --all --no-bash --no-fish
-fi
-
 cat <<'EOF'
 
 ────────────────────────────────────────────────────────────
 Setup complete. Remaining manual steps:
   1. Open a NEW terminal (or: exec zsh) to load the new shell.
-  2. In Vim run  :PlugInstall
+  2. Vim plugins were installed automatically. If any are missing,
+     open Vim and run  :PlugInstall
   3. tmux plugins were installed automatically. If any are missing,
      press  prefix + I  in tmux to install them.
   4. Install Xcode from the App Store if you need iOS dev.

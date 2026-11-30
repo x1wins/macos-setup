@@ -101,5 +101,9 @@ source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
 # Starship prompt (keep before syntax-highlighting)
 eval "$(starship init zsh)"
 
+if (( $+commands[fzf] )); then
+  source <(fzf --zsh)
+fi
+
 # zsh-syntax-highlighting — MUST be sourced last
 source /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh

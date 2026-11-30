@@ -22,9 +22,9 @@ Both tracks install the same base toolchain and dotfiles. The `--with-ai` track
 additionally installs the AI tooling layer (`Brewfile.ai`). Run `./install.sh --help`
 for usage.
 
-Then open a new terminal and finish the manual steps the script prints at the end
-(`:PlugInstall` in Vim, `prefix + I` in tmux, and — on the AI track — pull Ollama
-models and sign in to Kiro CLI).
+Then open a new terminal. The installer links the settings and installs Vim
+and tmux plugins. On the AI track, sign in to Codex and Kiro CLI and pull the
+Ollama models you want.
 
 ### Letting an AI agent do the whole install
 
@@ -35,8 +35,8 @@ agent. Clone the repo, then tell the agent something like:
 > Read AGENT.md and perform the setup with the AI track (`--with-ai`).
 
 The agent will check preconditions, run `install.sh`, verify each step, and report
-the interactive/auth steps it can't do for you (Vim `:PlugInstall`, tmux `prefix+I`,
-Xcode, `gh auth login`, Ollama pulls, Kiro sign-in).
+the remaining interactive and authentication steps, such as Xcode installation
+and tool sign-in.
 
 ## What the installer does
 
@@ -45,9 +45,9 @@ Xcode, `gh auth login`, Ollama pulls, Kiro sign-in).
 3. Installs all CLI tools and apps from the **[Brewfile](Brewfile)** (`brew bundle`)
 4. Symlinks the dotfiles from `config/` into your home directory
    (existing files are backed up to `~/.dotfiles-backup/<timestamp>/`)
-5. Installs **vim-plug** and **tmux TPM** plugin managers
+5. Installs **Vim** and **tmux** plugins with vim-plug and TPM
 6. Installs **Ruby 3.3.11** via rbenv and sets it global
-7. Sets up **fzf** key bindings
+7. Loads **fzf** key bindings from the shared Zsh config
 
 ## Repo layout
 
@@ -74,6 +74,10 @@ macos-setup/
 | `config/.vimrc` | `~/.vimrc` | Vim: line numbers, system clipboard, vim-plug + NERDTree/fzf |
 | `config/.tmux.conf` | `~/.tmux.conf` | tmux: vi copy mode, macOS clipboard, pane resize, colored status bar, TPM plugins |
 | `config/ghostty/config` | `~/.config/ghostty/config` | Ghostty terminal: Nerd Font, Catppuccin Mocha theme, padding/opacity |
+
+In Ghostty, `⌘⇧[` and `⌘⇧]` switch to the previous and next tmux window
+using tmux's default `Ctrl+b` prefix. Ghostty's own tabs are still accessible
+with `Ctrl+Shift+Tab` and `Ctrl+Tab`.
 
 ## tmux job indicators
 

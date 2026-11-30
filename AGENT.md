@@ -22,7 +22,7 @@ action.
 Ask the user (or follow their earlier instruction) which track to run:
 
 - **Base (no AI tools):**  `./install.sh`
-- **With AI tools (Kiro CLI, Ollama, aider):**  `./install.sh --with-ai`
+- **With AI tools (Codex, Kiro CLI, Ollama, aider):**  `./install.sh --with-ai`
 
 If the user said "install everything" or "with AI", use `--with-ai`.
 
@@ -77,8 +77,7 @@ rbenv version
 ## Steps you CANNOT fully automate — report these to the user
 
 - **New shell**: tell the user to open a new terminal or run `exec zsh`.
-- **Vim plugins**: `:PlugInstall` must run inside Vim (interactive).
-- **tmux plugins**: `prefix + I` inside tmux (interactive).
+- **Vim and tmux plugins**: The installer handles both. If it reports a failure, run `:PlugInstall` in Vim or `prefix + I` in tmux.
 - **Xcode**: App Store install (`mas install 497799835`) may require Apple ID sign-in.
 - **Auth**: `gh auth login`, cloud profiles — require the user's credentials.
 - **AI track**: **do NOT pull Ollama models automatically** — they are multi-GB
