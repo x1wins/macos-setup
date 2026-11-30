@@ -87,6 +87,14 @@ In Ghostty, `⌘⇧[` and `⌘⇧]` switch to the previous and next tmux window
 using tmux's default `Ctrl+b` prefix. Ghostty's own tabs are still accessible
 with `Ctrl+Shift+Tab` and `Ctrl+Tab`.
 
+### Select and copy text in tmux
+
+Double-click a word or drag over text to copy it to the macOS clipboard. An
+app with its own mouse mode can handle the click itself. For keyboard
+selection, press `Ctrl+b` then `[` to enter copy mode. Move to a word, press
+`Ctrl+w` to select it, then press `y` to copy. For a range, press `v`, move
+with the arrows or Vim keys, then press `y`.
+
 ## tmux job indicators
 
 Each pane border shows `●` while a foreground command runs,
