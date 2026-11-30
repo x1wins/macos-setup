@@ -28,15 +28,17 @@ Ollama models you want.
 
 ### Letting an AI agent do the whole install
 
-If you'd rather have an AI agent (Kiro CLI or any terminal agent) run the setup for
-you on the new Mac, point it at **[AGENT.md](AGENT.md)** — a guide written for the
-agent. Clone the repo, then tell the agent something like:
+If Codex is already installed on the new Mac, clone the repo as shown above
+and run this to open Codex with the setup prompt:
 
-> Read AGENT.md and perform the setup with the AI track (`--with-ai`).
+```sh
+cd ~/macos-setup
+codex 'Read AGENT.md, run ./install.sh --with-ai, and verify the setup. Tell me which sign-in steps I need to finish.'
+```
 
-The agent will check preconditions, run `install.sh`, verify each step, and report
-the remaining interactive and authentication steps, such as Xcode installation
-and tool sign-in.
+If Codex isn’t installed yet, run `./install.sh --with-ai` directly to install
+it. You can also give the same prompt to Kiro CLI or another terminal agent
+that can read [AGENT.md](AGENT.md).
 
 ## What the installer does
 
