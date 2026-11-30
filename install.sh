@@ -77,6 +77,12 @@ fi
 info "Installing base packages from Brewfile (this can take a while)..."
 brew bundle --file="$REPO_DIR/Brewfile"
 
+tmux_version="$(tmux -V 2>/dev/null || true)"
+if [[ ! "$tmux_version" =~ ^tmux[[:space:]](3[.]6[a-z]|3[.]([7-9]|[1-9][0-9]+)[a-z]?|([4-9]|[1-9][0-9]+)[.][0-9]+[a-z]?)$ ]]; then
+  printf 'tmux 3.6a or newer is required (found %s). Run brew update and brew upgrade tmux, then retry.\n' "${tmux_version:-no tmux on PATH}" >&2
+  exit 1
+fi
+
 # An upgraded binary can still connect to a server started before the upgrade.
 if tmux_server_info="$(tmux -L default display-message -p '#{version} #{m/r:^(3[.]([89]|[1-9][0-9]+)|([4-9]|[1-9][0-9]+)[.]),#{version}}' 2>/dev/null)" &&
    [[ "$tmux_server_info" == *" 0" ]]; then

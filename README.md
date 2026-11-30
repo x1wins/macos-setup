@@ -97,6 +97,9 @@ with the arrows or Vim keys, then press `y`.
 
 ## tmux job indicators
 
+The installer requires tmux 3.6a or newer. tmux 3.8 and newer use native
+command events.
+
 Each pane border shows `●` while a foreground command runs,
 `✓` after it succeeds, or `✗` after it fails. A window tab shows `●`
 while any pane in that window is busy, then shows the most recent shell
