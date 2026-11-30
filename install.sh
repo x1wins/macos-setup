@@ -77,6 +77,13 @@ fi
 info "Installing base packages from Brewfile (this can take a while)..."
 brew bundle --file="$REPO_DIR/Brewfile"
 
+# An upgraded binary can still connect to a server started before the upgrade.
+if tmux_server_info="$(tmux -L default display-message -p '#{version} #{m/r:^(3[.]([89]|[1-9][0-9]+)|([4-9]|[1-9][0-9]+)[.]),#{version}}' 2>/dev/null)" &&
+   [[ "$tmux_server_info" == *" 0" ]]; then
+  warn "The default tmux server is still on ${tmux_server_info% *}. Existing sessions can stay open."
+  warn "From outside tmux, start a separate server for shell job indicators: tmux -L macos-setup new-session -A -s work"
+fi
+
 if [ "$WITH_AI" -eq 1 ]; then
   info "Installing AI tools from Brewfile.ai..."
   brew bundle --file="$REPO_DIR/Brewfile.ai"

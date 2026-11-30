@@ -95,6 +95,19 @@ while any pane in that window is busy, then shows the most recent shell
 command result. Start new Zsh panes after installing the dotfiles to load the
 shell hooks. Try `sleep 5` and `false` to see the indicators.
 
+An older running tmux server can load the config without the shell completion
+hook. Homebrew can update the tmux binary while existing sessions stay on the
+older server. Compare `tmux -V` with
+`tmux display-message -p '#{version}'`. If the binary is older than 3.8, run
+`brew update` and `brew upgrade tmux`. If only the server is older, open a
+regular terminal outside tmux and run:
+
+```sh
+tmux -L macos-setup new-session -A -s work
+```
+
+This starts a separate server and keeps the old sessions available.
+
 The `--with-ai` track installs Codex CLI and merges the
 [`config/codex/tmux-hooks.json`](config/codex/tmux-hooks.json) handlers into
 `~/.codex/hooks.json` (or `$CODEX_HOME/hooks.json` if set). Existing handlers
