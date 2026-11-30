@@ -14,7 +14,3 @@ cursor-style = block
 # Padding
 window-padding-x = 8
 window-padding-y = 8
-
-# Switch tmux windows using the default Ctrl+B prefix.
-keybind = super+shift+[=text:\x02p
-keybind = super+shift+]=text:\x02n

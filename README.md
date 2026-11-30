@@ -83,10 +83,6 @@ macos-setup/
 | `config/.tmux.conf` | `~/.tmux.conf` | tmux: vi copy mode, macOS clipboard, pane resize, colored status bar, TPM plugins |
 | `config/ghostty/config` | `~/.config/ghostty/config` | Ghostty terminal: Nerd Font, Catppuccin Mocha theme, padding/opacity |
 
-In Ghostty, `⌘⇧[` and `⌘⇧]` switch to the previous and next tmux window
-using tmux's default `Ctrl+b` prefix. Ghostty's own tabs are still accessible
-with `Ctrl+Shift+Tab` and `Ctrl+Tab`.
-
 ### Select and copy text in tmux
 
 Double-click a word or drag over text to copy it to the macOS clipboard. An
