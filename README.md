@@ -40,6 +40,12 @@ If Codex isn’t installed yet, run `./install.sh --with-ai` directly to install
 it. You can also give the same prompt to Kiro CLI or another terminal agent
 that can read [AGENT.md](AGENT.md).
 
+When you trust this project, Codex loads the repo's
+[`.codex/config.toml`](.codex/config.toml). It uses the `workspace-write`
+sandbox with shell-command approvals set to `never`. If installation needs
+to write outside Codex's sandbox, run `./install.sh --with-ai` from a regular
+terminal.
+
 ## What the installer does
 
 1. Installs **Homebrew** (if missing)
