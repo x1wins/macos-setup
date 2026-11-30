@@ -2,6 +2,9 @@
 # Usage:  brew bundle --file=Brewfile.ai
 # Run AFTER the base Brewfile (or use ./install.sh --with-ai).
 
+brew "jq"
+cask "codex"
+
 # Kiro CLI — AI-powered command-line productivity tool (~660 MB; sign in after install)
 cask "kiro-cli"
 

@@ -5,7 +5,7 @@
 #
 # Two tracks:
 #   ./install.sh            # BASE setup, no AI tools (default)
-#   ./install.sh --with-ai  # BASE + AI tools (Kiro CLI, Ollama, aider)
+#   ./install.sh --with-ai  # BASE + AI tools (Codex, Kiro CLI, Ollama, aider)
 #   ./install.sh --no-ai    # explicit base-only (same as default)
 #
 set -euo pipefail
@@ -90,6 +90,33 @@ link_file "$CONFIG_DIR/.zshrc"    "$HOME/.zshrc"
 link_file "$CONFIG_DIR/.vimrc"    "$HOME/.vimrc"
 link_file "$CONFIG_DIR/.tmux.conf" "$HOME/.tmux.conf"
 link_file "$CONFIG_DIR/ghostty/config" "$HOME/.config/ghostty/config"
+
+if [ "$WITH_AI" -eq 1 ]; then
+  codex_dir="${CODEX_HOME:-$HOME/.codex}"
+  codex_hooks="$codex_dir/hooks.json"
+  codex_fragment="$CONFIG_DIR/codex/tmux-hooks.json"
+  mkdir -p "$codex_dir"
+  if [ -e "$codex_hooks" ] || [ -L "$codex_hooks" ]; then
+    merged_hooks="$(mktemp "$codex_dir/hooks.XXXXXX")"
+    if ! jq -se '.[1].hooks as $new | .[0] |
+      reduce ($new | to_entries[]) as $event (.;
+        .hooks[$event.key] |= ((. // []) + ($event.value - (. // []))))' \
+      "$codex_hooks" "$codex_fragment" > "$merged_hooks"; then
+      rm "$merged_hooks"
+      warn "Could not merge Codex hooks. Review $codex_hooks before adding $codex_fragment."
+    elif jq -se '.[0] == .[1]' "$codex_hooks" "$merged_hooks" >/dev/null; then
+      rm "$merged_hooks"
+    else
+      mkdir -p "$BACKUP_DIR"
+      cp "$codex_hooks" "$BACKUP_DIR/codex-hooks.json"
+      mv "$merged_hooks" "$codex_hooks"
+      info "Added tmux hooks to $codex_hooks"
+    fi
+  else
+    (umask 077; cp "$codex_fragment" "$codex_hooks")
+    info "Installed tmux hooks at $codex_hooks"
+  fi
+fi
 
 # ── 5. Plugin managers ───────────────────────────────────────────────
 # vim-plug

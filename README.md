@@ -9,13 +9,13 @@ shell / editor / terminal configuration.
 Two tracks — pick one:
 
 ```bash
-git clone <this-repo-url> ~/macos-setup
+git clone https://github.com/x1wins/macos-setup.git ~/macos-setup
 cd ~/macos-setup
 chmod +x install.sh
 
 ./install.sh            # BASE: dev toolchain, NO AI tools (default)
 # or
-./install.sh --with-ai  # BASE + AI tools (Kiro CLI, Ollama, aider)
+./install.sh --with-ai  # BASE + AI tools (Codex, Kiro CLI, Ollama, aider)
 ```
 
 Both tracks install the same base toolchain and dotfiles. The `--with-ai` track
@@ -83,22 +83,16 @@ while any pane in that window is busy, then shows the most recent shell
 command result. Start new Zsh panes after installing the dotfiles to load the
 shell hooks. Try `sleep 5` and `false` to see the indicators.
 
-For Codex CLI, add the handlers from
-[`config/codex/tmux-hooks.json`](config/codex/tmux-hooks.json) to the matching
-event arrays in `~/.codex/hooks.json`, keeping any existing handlers. If you
-have no hooks file, copy the fragment there as `hooks.json`. Relaunch Codex
-inside tmux and review the new handlers in `/hooks` if prompted.
+The `--with-ai` track installs Codex CLI and merges the
+[`config/codex/tmux-hooks.json`](config/codex/tmux-hooks.json) handlers into
+`~/.codex/hooks.json` (or `$CODEX_HOME/hooks.json` if set). Existing handlers
+are kept. Sign in to Codex, launch it inside tmux, and review the new handlers
+in `/hooks` if prompted.
 
-If the hooks cannot reach the tmux server, enable title-spinner tracking in
-the pane where you'll run Codex:
-
-```sh
-tmux set-option -p -t "$TMUX_PANE" @codex-title-tracking 1
-codex
-```
-
-This fallback follows the spinner in Codex's terminal title. Both methods
-show turn activity, while `✓` and `✗` report shell command exit status.
+Launching `codex` from a configured Zsh pane also enables a fallback that
+follows the spinner in Codex's terminal title when the hooks do not report a
+turn state. Both methods show turn activity, while `✓` and `✗` report shell
+command exit status.
 
 ## Prompt & shell
 

@@ -24,6 +24,20 @@ if [[ -n $TMUX_PANE ]]; then
 
   add-zsh-hook preexec _tmux_job_start
   add-zsh-hook precmd _tmux_job_prompt
+
+  # Enable title-spinner tracking when launching Codex in this pane.
+  codex() {
+    local exit_status
+    tmux set-option -p -t "$TMUX_PANE" @codex-title-tracking 1 2>/dev/null || true
+    {
+      command codex "$@"
+      exit_status=$?
+    } always {
+      tmux set-option -pu -t "$TMUX_PANE" @codex-title-tracking 2>/dev/null || true
+      tmux set-option -pu -t "$TMUX_PANE" @codex-turn-running 2>/dev/null || true
+    }
+    return "$exit_status"
+  }
 fi
 
 # Oh My Zsh theme (overridden by Starship below — kept for fallback).
