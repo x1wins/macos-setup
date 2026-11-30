@@ -81,7 +81,7 @@ brew bundle --file="$REPO_DIR/Brewfile"
 if tmux_server_info="$(tmux -L default display-message -p '#{version} #{m/r:^(3[.]([89]|[1-9][0-9]+)|([4-9]|[1-9][0-9]+)[.]),#{version}}' 2>/dev/null)" &&
    [[ "$tmux_server_info" == *" 0" ]]; then
   warn "The default tmux server is still on ${tmux_server_info% *}. Existing sessions can stay open."
-  warn "From outside tmux, start a separate server for shell job indicators: tmux -L macos-setup new-session -A -s work"
+  warn "Reload ~/.tmux.conf and open new Zsh panes to use the older-server indicator fallback."
 fi
 
 if [ "$WITH_AI" -eq 1 ]; then

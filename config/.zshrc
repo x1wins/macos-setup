@@ -4,22 +4,36 @@ export PATH="$HOME/bin:$HOME/.local/bin:/usr/local/bin:/opt/homebrew/bin:/opt/ho
 # Path to your Oh My Zsh installation.
 export ZSH="$HOME/.oh-my-zsh"
 
-# Report foreground command boundaries to tmux using OSC 133.
+# Report foreground command boundaries to tmux.
 if [[ -n $TMUX_PANE ]]; then
   autoload -Uz add-zsh-hook
+  typeset -g _tmux_job_osc
+  _tmux_job_osc=$(tmux display-message -p -t "$TMUX_PANE" '#{pane_command_running}' 2>/dev/null)
 
   _tmux_job_start() {
     typeset -g _tmux_job_started=1
-    printf '\e]133;C\a'
+    if [[ -n $_tmux_job_osc ]]; then
+      printf '\e]133;C\a'
+    else
+      tmux set-option -p -t "$TMUX_PANE" @shell-job-running 1 2>/dev/null || true
+    fi
   }
 
   _tmux_job_prompt() {
     local exit_status=$?
     if [[ -n ${_tmux_job_started-} ]]; then
-      printf '\e]133;D;%s\a' "$exit_status"
+      if [[ -n $_tmux_job_osc ]]; then
+        printf '\e]133;D;%s\a' "$exit_status"
+      else
+        tmux set-option -p -t "$TMUX_PANE" @shell-job-running 0 \; \
+          set-option -p -t "$TMUX_PANE" @shell-job-status "$exit_status" \; \
+          set-option -w -t "$TMUX_PANE" @window-job-status "$exit_status" 2>/dev/null || true
+      fi
       unset _tmux_job_started
     fi
-    printf '\e]133;A\a'
+    if [[ -n $_tmux_job_osc ]]; then
+      printf '\e]133;A\a'
+    fi
   }
 
   add-zsh-hook preexec _tmux_job_start

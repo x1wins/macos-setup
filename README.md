@@ -89,15 +89,17 @@ with `Ctrl+Shift+Tab` and `Ctrl+Tab`.
 
 ## tmux job indicators
 
-On tmux 3.8, each pane border shows `●` while a foreground command runs,
+Each pane border shows `●` while a foreground command runs,
 `✓` after it succeeds, or `✗` after it fails. A window tab shows `●`
 while any pane in that window is busy, then shows the most recent shell
 command result. Start new Zsh panes after installing the dotfiles to load the
 shell hooks. Try `sleep 5` and `false` to see the indicators.
 
-An older running tmux server can load the config without the shell completion
-hook. Homebrew can update the tmux binary while existing sessions stay on the
-older server. Compare `tmux -V` with
+The Zsh config uses tmux's built-in command tracking when available and pane
+options on older servers such as tmux 3.6a. Reload an existing server with
+`tmux source-file ~/.tmux.conf` from inside tmux, then start new Zsh panes to
+load the shell hooks. Homebrew can update the tmux binary while existing
+sessions stay on the older server. Compare `tmux -V` with
 `tmux display-message -p '#{version}'`. If the binary is older than 3.8, run
 `brew update` and `brew upgrade tmux`. If only the server is older, open a
 regular terminal outside tmux and run:
